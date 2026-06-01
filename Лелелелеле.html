@@ -1,0 +1,1246 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Тест — «Дом в котором»</title>
+<style>
+  
+  :root {
+    --rust:    #D05A10;
+    --orange:  #F19841;
+    --brown:   #6E4824;
+    --sage:    #D4DBA7;
+    --cream:   #F5F0E3;
+    --dark:    #2C1A08;
+    --text:    #3A220A;
+    --muted:   #7A5630;
+    --sage-dark: #9AAA72;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--cream);
+    background-image:
+      radial-gradient(ellipse at 0% 0%, rgba(208,90,16,0.13) 0%, transparent 50%),
+      radial-gradient(ellipse at 100% 100%, rgba(110,72,36,0.10) 0%, transparent 50%),
+      radial-gradient(ellipse at 60% 20%, rgba(212,219,167,0.3) 0%, transparent 40%);
+    color: var(--text);
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 16px;
+    line-height: 1.75;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Grain texture overlay */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='300'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='300' height='300' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.6;
+  }
+
+  /* Decorative border lines */
+  body::after {
+    content: '';
+    position: fixed;
+    top: 0; left: 0; right: 0;
+    height: 6px;
+    background: repeating-linear-gradient(90deg, var(--rust) 0px, var(--rust) 20px, var(--orange) 20px, var(--orange) 40px, var(--brown) 40px, var(--brown) 60px, var(--sage-dark) 60px, var(--sage-dark) 80px);
+    z-index: 100;
+  }
+
+  .wrapper {
+    position: relative;
+    z-index: 1;
+    max-width: 760px;
+    margin: 0 auto;
+    padding: 70px 32px 90px;
+  }
+
+  /* ——— HEADER ——— */
+  header {
+    text-align: center;
+    margin-bottom: 56px;
+    padding-bottom: 44px;
+    position: relative;
+  }
+
+  header::after {
+    content: '';
+    position: absolute;
+    bottom: 0; left: 10%; right: 10%;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--brown) 0px, var(--brown) 6px, transparent 6px, transparent 12px);
+  }
+
+  .eyebrow {
+    font-family: 'Georgia', serif;
+    font-size: 15px;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+    display: block;
+  }
+
+  h1 {
+    font-family: 'Georgia', serif;
+    font-size: clamp(2.6rem, 8vw, 4.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    color: var(--rust);
+    margin-bottom: 12px;
+    letter-spacing: -0.01em;
+    text-shadow: 3px 4px 0 rgba(110,72,36,0.18);
+  }
+
+  h1 em {
+    font-style: italic;
+    color: var(--brown);
+  }
+
+  .subtitle {
+    font-family: 'Georgia', serif;
+    font-size: 1.1rem;
+    color: var(--muted);
+    margin-top: 8px;
+  }
+
+  /* ——— NAME BOX ——— */
+  .name-box {
+    background: white;
+    border: 2px solid var(--orange);
+    border-radius: 16px;
+    padding: 28px 32px;
+    margin-bottom: 52px;
+    position: relative;
+    box-shadow: 4px 4px 0 var(--orange), 8px 8px 0 rgba(208,90,16,0.12);
+    text-align: center;
+  }
+
+  .name-box::before {
+    content: '~ ~ ~';
+    position: absolute;
+    top: -12px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: var(--cream);
+    padding: 0 12px;
+    color: var(--orange);
+    font-family: 'Georgia', serif;
+    font-size: 1.1rem;
+    letter-spacing: 4px;
+  }
+
+  .name-box label {
+    display: block;
+    font-family: 'Georgia', serif;
+    font-size: 1.05rem;
+    font-style: italic;
+    color: var(--brown);
+    margin-bottom: 14px;
+  }
+
+  .name-input {
+    width: 100%;
+    max-width: 340px;
+    background: var(--cream);
+    border: 2px solid var(--brown);
+    border-radius: 50px;
+    padding: 12px 22px;
+    font-family: 'Georgia', serif;
+    font-size: 1.2rem;
+    color: var(--text);
+    outline: none;
+    text-align: center;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .name-input:focus {
+    border-color: var(--rust);
+    box-shadow: 0 0 0 3px rgba(208,90,16,0.15);
+  }
+
+  /* ——— PART HEADER ——— */
+  .part-header {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin: 52px 0 30px;
+  }
+
+  .part-header::before, .part-header::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--brown), transparent);
+    opacity: 0.4;
+  }
+
+  .part-title {
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    font-style: italic;
+    letter-spacing: 0.12em;
+    color: var(--brown);
+    white-space: nowrap;
+    padding: 6px 16px;
+    border: 1px solid var(--brown);
+    border-radius: 50px;
+    background: rgba(110,72,36,0.06);
+  }
+
+  /* ——— QUESTION BLOCK ——— */
+  .question-block {
+    background: white;
+    border-radius: 14px;
+    padding: 26px 28px;
+    margin-bottom: 20px;
+    position: relative;
+    border: 1.5px solid rgba(208,90,16,0.18);
+    box-shadow: 3px 3px 0 rgba(208,90,16,0.10);
+    transition: transform 0.15s, box-shadow 0.15s;
+  }
+
+  .question-block::before {
+    content: '';
+    position: absolute;
+    left: 0; top: 16px; bottom: 16px;
+    width: 4px;
+    background: linear-gradient(180deg, var(--rust), var(--orange));
+    border-radius: 0 3px 3px 0;
+  }
+
+  .question-block:hover {
+    transform: translateX(2px);
+    box-shadow: 5px 5px 0 rgba(208,90,16,0.15);
+  }
+
+  .question-block.part2::before {
+    background: linear-gradient(180deg, var(--brown), var(--sage-dark));
+  }
+
+  .question-block.part2 {
+    border-color: rgba(110,72,36,0.18);
+    box-shadow: 3px 3px 0 rgba(110,72,36,0.10);
+  }
+
+  .question-block.part2:hover {
+    box-shadow: 5px 5px 0 rgba(110,72,36,0.15);
+  }
+
+  .question-number {
+    font-family: 'Georgia', serif;
+    font-size: 0.85rem;
+    color: var(--rust);
+    margin-bottom: 8px;
+    display: block;
+    letter-spacing: 0.08em;
+  }
+
+  .question-block.part2 .question-number { color: var(--brown); }
+
+  .question-text {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.97rem;
+    line-height: 1.7;
+    color: var(--text);
+    margin-bottom: 16px;
+  }
+
+  .question-text .intermedia {
+    font-style: italic;
+    color: var(--brown);
+    font-size: 0.92rem;
+    display: block;
+    margin-bottom: 10px;
+    padding: 8px 14px;
+    border-left: 3px solid var(--orange);
+    background: rgba(241,152,65,0.07);
+    border-radius: 0 8px 8px 0;
+  }
+
+  /* ——— OPTIONS ——— */
+  .options { display: flex; flex-direction: column; gap: 7px; }
+
+  .option-label {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    cursor: pointer;
+    padding: 9px 14px;
+    border-radius: 8px;
+    border: 1px solid transparent;
+    transition: background 0.15s, border-color 0.15s;
+  }
+
+  .option-label:hover {
+    background: rgba(241,152,65,0.1);
+    border-color: rgba(208,90,16,0.25);
+  }
+
+  .part2 .option-label:hover {
+    background: rgba(212,219,167,0.3);
+    border-color: rgba(110,72,36,0.25);
+  }
+
+  .option-label input[type="radio"] { display: none; }
+
+  .option-marker {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    border: 2px solid var(--orange);
+    flex-shrink: 0;
+    margin-top: 3px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.15s;
+  }
+
+  .option-label input:checked + .option-marker {
+    border-color: var(--rust);
+    background: var(--rust);
+  }
+
+  .part2 .option-marker { border-color: var(--brown); }
+  .part2 .option-label input:checked + .option-marker {
+    border-color: var(--brown);
+    background: var(--brown);
+  }
+
+  .option-marker::after {
+    content: '';
+    width: 5px; height: 5px;
+    border-radius: 50%;
+    background: white;
+    display: none;
+  }
+
+  .option-label input:checked + .option-marker::after { display: block; }
+
+  .option-text {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.94rem;
+    color: var(--text);
+    line-height: 1.55;
+  }
+
+  /* ——— TEXT INPUT ——— */
+  .text-input {
+    width: 100%;
+    background: var(--cream);
+    border: 2px solid rgba(208,90,16,0.4);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-family: 'Georgia', serif;
+    font-size: 1.05rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s, box-shadow 0.15s;
+  }
+
+  .text-input:focus {
+    border-color: var(--rust);
+    box-shadow: 0 0 0 3px rgba(208,90,16,0.12);
+  }
+
+  /* ——— MATCH TABLE ——— */
+  .match-table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.92rem;
+    margin-top: 6px;
+  }
+
+  .match-table th {
+    font-family: 'Georgia', serif;
+    color: var(--muted);
+    font-size: 0.82rem;
+    text-align: left;
+    padding: 6px 10px;
+    border-bottom: 2px solid rgba(208,90,16,0.25);
+    letter-spacing: 0.08em;
+  }
+
+  .match-table td {
+    padding: 7px 10px;
+    vertical-align: middle;
+    border-bottom: 1px solid rgba(110,72,36,0.1);
+  }
+
+  .match-table td:first-child {
+    color: var(--rust);
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-style: italic;
+  }
+
+  .match-input {
+    width: 70px;
+    background: var(--cream);
+    border: 2px solid rgba(208,90,16,0.35);
+    border-radius: 6px;
+    padding: 5px 10px;
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    color: var(--text);
+    outline: none;
+    transition: border-color 0.15s;
+    text-align: center;
+  }
+
+  .match-input:focus { border-color: var(--rust); }
+
+  .match-legend {
+    margin-top: 12px;
+    font-size: 0.87rem;
+    color: var(--muted);
+    font-style: italic;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+  }
+
+  /* ——— SUBMIT ——— */
+  .submit-wrap {
+    text-align: center;
+    margin-top: 54px;
+    padding-top: 40px;
+    position: relative;
+  }
+
+  .submit-wrap::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 15%; right: 15%;
+    height: 2px;
+    background: repeating-linear-gradient(90deg, var(--rust) 0, var(--rust) 8px, transparent 8px, transparent 16px);
+  }
+
+  .btn-submit {
+    font-family: 'Georgia', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: white;
+    background: linear-gradient(135deg, var(--rust) 0%, var(--brown) 100%);
+    border: none;
+    padding: 16px 56px;
+    border-radius: 50px;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    box-shadow: 0 4px 0 rgba(110,72,36,0.5), 0 6px 18px rgba(208,90,16,0.25);
+    letter-spacing: 0.04em;
+  }
+
+  .btn-submit:hover {
+    transform: translateY(-3px);
+    box-shadow: 0 7px 0 rgba(110,72,36,0.5), 0 10px 28px rgba(208,90,16,0.3);
+  }
+
+  .btn-submit:active {
+    transform: translateY(1px);
+    box-shadow: 0 2px 0 rgba(110,72,36,0.5), 0 3px 10px rgba(208,90,16,0.2);
+  }
+
+  /* ——— RESULTS ——— */
+  #results {
+    display: none;
+    padding: 50px 10px 80px;
+    animation: fadeIn 0.5s ease;
+  }
+
+  @keyframes fadeIn { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:none; } }
+
+  .results-deco {
+    font-family: 'Georgia', serif;
+    font-size: 7rem;
+    line-height: 1;
+    color: var(--rust);
+    opacity: 0.08;
+    text-align: center;
+    margin-bottom: -40px;
+    user-select: none;
+    letter-spacing: -0.04em;
+  }
+
+  .results-title {
+    font-family: 'Georgia', serif;
+    font-size: 2.6rem;
+    color: var(--rust);
+    text-align: center;
+    margin-bottom: 6px;
+    text-shadow: 2px 3px 0 rgba(110,72,36,0.15);
+  }
+
+  .results-name {
+    font-family: 'Georgia', serif;
+    font-size: 1.3rem;
+    color: var(--brown);
+    text-align: center;
+    margin-bottom: 6px;
+    letter-spacing: 0.06em;
+  }
+
+  .results-sub {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-style: italic;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 40px;
+    font-size: 0.98rem;
+  }
+
+  .score-grid {
+    display: flex;
+    justify-content: center;
+    gap: 24px;
+    margin-bottom: 36px;
+    flex-wrap: wrap;
+  }
+
+  .score-card {
+    background: white;
+    border-radius: 14px;
+    padding: 22px 32px;
+    min-width: 130px;
+    text-align: center;
+    border: 2px solid transparent;
+  }
+
+  .score-card.correct { border-color: var(--sage-dark); box-shadow: 3px 3px 0 rgba(154,170,114,0.3); }
+  .score-card.wrong   { border-color: var(--rust);      box-shadow: 3px 3px 0 rgba(208,90,16,0.2); }
+  .score-card.total   { border-color: var(--brown);     box-shadow: 3px 3px 0 rgba(110,72,36,0.2); }
+
+  .score-num {
+    font-family: 'Georgia', serif;
+    font-size: 3rem;
+    font-weight: 700;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .score-card.correct .score-num { color: var(--sage-dark); }
+  .score-card.wrong .score-num   { color: var(--rust); }
+  .score-card.total .score-num   { color: var(--brown); }
+
+  .score-label {
+    font-family: 'Georgia', serif;
+    font-size: 0.9rem;
+    color: var(--muted);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+
+  .percent-bar {
+    height: 8px;
+    background: rgba(110,72,36,0.12);
+    border-radius: 4px;
+    max-width: 320px;
+    margin: 0 auto 32px;
+    overflow: hidden;
+  }
+
+  .percent-fill {
+    height: 100%;
+    border-radius: 4px;
+    background: linear-gradient(90deg, var(--rust), var(--orange), var(--sage-dark));
+    transition: width 1s cubic-bezier(.25,.8,.25,1);
+  }
+
+  .result-score-phrase {
+    font-family: 'Georgia', serif;
+    font-size: 1.4rem;
+    font-style: italic;
+    color: var(--brown);
+    text-align: center;
+    margin-bottom: 48px;
+    padding: 0 20px;
+  }
+
+  /* ——— WRONG QUESTIONS SUMMARY ——— */
+  .wrong-summary {
+    background: white;
+    border: 2px solid rgba(208,90,16,0.25);
+    border-radius: 16px;
+    padding: 32px 32px;
+    margin-bottom: 40px;
+    text-align: left;
+    position: relative;
+  }
+
+  .wrong-summary::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--rust), var(--orange), var(--brown));
+    border-radius: 14px 14px 0 0;
+  }
+
+  .wrong-summary-title {
+    font-family: 'Georgia', serif;
+    font-size: 1.15rem;
+    font-style: italic;
+    color: var(--brown);
+    margin-bottom: 20px;
+    text-align: center;
+    letter-spacing: 0.03em;
+  }
+
+  .wrong-list {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .wrong-item {
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 12px 16px;
+    border-left: 3px solid var(--rust);
+  }
+
+  .wrong-item-q {
+    font-family: 'Georgia', serif;
+    font-size: 0.82rem;
+    color: var(--rust);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin-bottom: 3px;
+  }
+
+  .wrong-item-text {
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-size: 0.9rem;
+    color: var(--text);
+    margin-bottom: 5px;
+    line-height: 1.5;
+  }
+
+  .wrong-item-answer {
+    font-family: 'Georgia', serif;
+    font-size: 0.93rem;
+    color: var(--sage-dark);
+  }
+
+  .wrong-item-answer strong {
+    color: var(--brown);
+  }
+
+  .all-correct-msg {
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    font-size: 1.05rem;
+    color: var(--sage-dark);
+    text-align: center;
+    padding: 10px 0;
+  }
+
+  /* ——— FOOTER ——— */
+  .results-thanks {
+    font-size: 0.93rem;
+    color: var(--muted);
+    max-width: 460px;
+    margin: 0 auto 16px;
+    text-align: center;
+    line-height: 1.7;
+    font-family: -apple-system, 'Helvetica Neue', Arial, sans-serif;
+    font-style: italic;
+  }
+
+  .results-tg {
+    font-family: 'Georgia', serif;
+    font-size: 1rem;
+    color: var(--muted);
+    text-align: center;
+  }
+
+  .results-tg a {
+    color: var(--rust);
+    text-decoration: none;
+    border-bottom: 1px dotted var(--orange);
+  }
+
+  /* ——— ORNAMENT DIVIDERS ——— */
+  .ornament {
+    text-align: center;
+    color: var(--orange);
+    font-family: 'Georgia', serif;
+    font-size: 1.2rem;
+    letter-spacing: 0.5em;
+    opacity: 0.5;
+    margin: 50px 0 20px;
+    user-select: none;
+  }
+</style>
+</head>
+<body>
+<div class="wrapper">
+
+  <div id="quiz">
+    <header>
+      <span class="eyebrow">проверь себя</span>
+      <h1>«Дом<br>в котором<em>…»</em></h1>
+      <p class="subtitle">тест по роману Мариам Петросян</p>
+    </header>
+
+    <!-- NAME BOX -->
+    <div class="name-box">
+      <label for="tester-name">Как тебя зовут в Доме?</label>
+      <input class="name-input" type="text" id="tester-name" placeholder="твоя кличка…" autocomplete="off">
+    </div>
+
+    <!-- PART 1 -->
+    <div class="part-header"><span class="part-title">Часть первая</span></div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 1</span>
+      <p class="question-text">Напишите первое предложение книги «Дом, в котором…»</p>
+      <input class="text-input" type="text" id="q1" placeholder="Ваш ответ…" autocomplete="off">
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 2</span>
+      <p class="question-text">Детская кличка Чёрного</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q2" value="1"><span class="option-marker"></span><span class="option-text">Спортсмен</span></label>
+        <label class="option-label"><input type="radio" name="q2" value="2"><span class="option-marker"></span><span class="option-text">Белобрысый</span></label>
+        <label class="option-label"><input type="radio" name="q2" value="3"><span class="option-marker"></span><span class="option-text">Лэри</span></label>
+        <label class="option-label"><input type="radio" name="q2" value="4"><span class="option-marker"></span><span class="option-text">Кузнечик</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 3</span>
+      <p class="question-text">Что больше всего ненавидит Табаки?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q3" value="1"><span class="option-marker"></span><span class="option-text">Компас</span></label>
+        <label class="option-label"><input type="radio" name="q3" value="2"><span class="option-marker"></span><span class="option-text">Мыло</span></label>
+        <label class="option-label"><input type="radio" name="q3" value="3"><span class="option-marker"></span><span class="option-text">Часы</span></label>
+        <label class="option-label"><input type="radio" name="q3" value="4"><span class="option-marker"></span><span class="option-text">Бусы</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 4</span>
+      <p class="question-text">Через что на мир смотрит Крыса?</p>
+      <input class="text-input" type="text" id="q4" placeholder="Ваш ответ…" autocomplete="off">
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 5</span>
+      <p class="question-text">Сопоставьте номера стай и их названия.<br>Впишите номер названия напротив каждой буквы.</p>
+      <table class="match-table">
+        <thead><tr><th>Стая</th><th>Ответ (номер)</th></tr></thead>
+        <tbody>
+          <tr><td>А) Первая</td><td><input class="match-input" id="q5a" type="text" maxlength="1" placeholder="—"></td></tr>
+          <tr><td>Б) Вторая</td><td><input class="match-input" id="q5b" type="text" maxlength="1" placeholder="—"></td></tr>
+          <tr><td>В) Третья</td><td><input class="match-input" id="q5c" type="text" maxlength="1" placeholder="—"></td></tr>
+          <tr><td>Г) Четвёртая</td><td><input class="match-input" id="q5d" type="text" maxlength="1" placeholder="—"></td></tr>
+          <tr><td>Д) Шестая</td><td><input class="match-input" id="q5e" type="text" maxlength="1" placeholder="—"></td></tr>
+        </tbody>
+      </table>
+      <p class="match-legend">1 — Крысы &nbsp;·&nbsp; 2 — Птицы &nbsp;·&nbsp; 3 — Фазаны &nbsp;·&nbsp; 4 — Псы &nbsp;·&nbsp; 5 — Без названия</p>
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 6</span>
+      <p class="question-text">Что привлекло внимание Курильщика в кабинете Акулы?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="q6" value="1"><span class="option-marker"></span><span class="option-text">Рамки с фотографиями</span></label>
+        <label class="option-label"><input type="radio" name="q6" value="2"><span class="option-marker"></span><span class="option-text">Большой красный огнетушитель</span></label>
+        <label class="option-label"><input type="radio" name="q6" value="3"><span class="option-marker"></span><span class="option-text">Диван</span></label>
+        <label class="option-label"><input type="radio" name="q6" value="4"><span class="option-marker"></span><span class="option-text">Шахматы</span></label>
+      </div>
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 7</span>
+      <p class="question-text">Кто разрисовал стены Дома?</p>
+      <input class="text-input" type="text" id="q7" placeholder="Ваш ответ…" autocomplete="off">
+    </div>
+
+    <div class="question-block">
+      <span class="question-number">Вопрос 8</span>
+      <p class="question-text">Сколько этажей в Доме?</p>
+      <input class="text-input" type="text" id="q8" placeholder="Ваш ответ…" autocomplete="off">
+    </div>
+
+    <!-- PART 2 -->
+    <div class="part-header"><span class="part-title">Часть вторая</span></div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 9</span>
+      <p class="question-text">Как часто курил Курильщик, когда жил с Фазанами?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q1" value="а"><span class="option-marker"></span><span class="option-text">Одна пачка в неделю</span></label>
+        <label class="option-label"><input type="radio" name="p2q1" value="б"><span class="option-marker"></span><span class="option-text">Фазаны не курят</span></label>
+        <label class="option-label"><input type="radio" name="p2q1" value="в"><span class="option-marker"></span><span class="option-text">Одна сигарета в три дня</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 10</span>
+      <p class="question-text">Численность Фазанов в начале первой части книги?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q2" value="а"><span class="option-marker"></span><span class="option-text">13 + Курильщик</span></label>
+        <label class="option-label"><input type="radio" name="p2q2" value="б"><span class="option-marker"></span><span class="option-text">10 + Курильщик</span></label>
+        <label class="option-label"><input type="radio" name="p2q2" value="в"><span class="option-marker"></span><span class="option-text">15 + Курильщик</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 11</span>
+      <p class="question-text">С какого времени года начинается рассказ Курильщика?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q3" value="а"><span class="option-marker"></span><span class="option-text">Зима</span></label>
+        <label class="option-label"><input type="radio" name="p2q3" value="б"><span class="option-marker"></span><span class="option-text">Осень</span></label>
+        <label class="option-label"><input type="radio" name="p2q3" value="в"><span class="option-marker"></span><span class="option-text">Лето</span></label>
+        <label class="option-label"><input type="radio" name="p2q3" value="г"><span class="option-marker"></span><span class="option-text">Весна</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 12</span>
+      <p class="question-text">
+        <span class="intermedia">«…а был и другой — почти фиолетовый, распухший, как утопленник, и такой же страшный. Тоже неходячий, окружённый девушками, которые толкали его коляску».</span>
+        Чьё это описание?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q4" value="а"><span class="option-marker"></span><span class="option-text">Мавр</span></label>
+        <label class="option-label"><input type="radio" name="p2q4" value="б"><span class="option-marker"></span><span class="option-text">Череп</span></label>
+        <label class="option-label"><input type="radio" name="p2q4" value="в"><span class="option-marker"></span><span class="option-text">Седой</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 13</span>
+      <p class="question-text">Бандерлоги — это?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q5" value="а"><span class="option-marker"></span><span class="option-text">Сборная солянка из разных групп</span></label>
+        <label class="option-label"><input type="radio" name="p2q5" value="б"><span class="option-marker"></span><span class="option-text">5-я группа</span></label>
+        <label class="option-label"><input type="radio" name="p2q5" value="в"><span class="option-marker"></span><span class="option-text">Так называли Старших</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 14</span>
+      <p class="question-text">
+        <span class="intermedia">Интермедия.</span>
+        Как ушла половина ребят из прошлого выпуска?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q6" value="а"><span class="option-marker"></span><span class="option-text">Через бар-пристройку</span></label>
+        <label class="option-label"><input type="radio" name="p2q6" value="б"><span class="option-marker"></span><span class="option-text">Через воздушного змея</span></label>
+        <label class="option-label"><input type="radio" name="p2q6" value="в"><span class="option-marker"></span><span class="option-text">Угнали машину и уехали в закат</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 15</span>
+      <p class="question-text">Пока Лэри не угомонился, куда он успел врезать Курильщику? (порядок избиения)</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q7" value="а"><span class="option-marker"></span><span class="option-text">Нос, ребро</span></label>
+        <label class="option-label"><input type="radio" name="p2q7" value="б"><span class="option-marker"></span><span class="option-text">Нос, челюсть</span></label>
+        <label class="option-label"><input type="radio" name="p2q7" value="в"><span class="option-marker"></span><span class="option-text">Челюсть, глаз</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 16</span>
+      <p class="question-text">
+        <span class="intermedia">«…был из тех типов, на которых любая рань выглядит прилично и кажется дорогой, уж не знаю, как у них это получается».</span>
+        Чьё это описание?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q8" value="а"><span class="option-marker"></span><span class="option-text">Слепой</span></label>
+        <label class="option-label"><input type="radio" name="p2q8" value="б"><span class="option-marker"></span><span class="option-text">Лорд</span></label>
+        <label class="option-label"><input type="radio" name="p2q8" value="в"><span class="option-marker"></span><span class="option-text">Сфинкс</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 17</span>
+      <p class="question-text">
+        <span class="intermedia">Интермедия.</span>
+        Как звали Сиамцев?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q9" value="а"><span class="option-marker"></span><span class="option-text">Пит и Смит</span></label>
+        <label class="option-label"><input type="radio" name="p2q9" value="б"><span class="option-marker"></span><span class="option-text">Рекс и Макс</span></label>
+        <label class="option-label"><input type="radio" name="p2q9" value="в"><span class="option-marker"></span><span class="option-text">Тамис и Томас</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 18</span>
+      <p class="question-text">
+        <span class="intermedia">Интермедия.</span>
+        Что было в амулете Кузнечика?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q10" value="а"><span class="option-marker"></span><span class="option-text">Неизвестная скорлупа, агат, волос лидера, кора</span></label>
+        <label class="option-label"><input type="radio" name="p2q10" value="б"><span class="option-marker"></span><span class="option-text">Пуговица с монограммой, кошачий клык, семя неведомого растения</span></label>
+        <label class="option-label"><input type="radio" name="p2q10" value="в"><span class="option-marker"></span><span class="option-text">Фигурка из пористого камня, корешок, бирюза, пепел</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 19</span>
+      <p class="question-text">Назовите все особые ночи в Доме.<br><em style="font-size:0.9rem;color:var(--muted)">Их четыре, я в вас верю.</em></p>
+      <input class="text-input" type="text" id="p2q11" placeholder="Перечислите через запятую…" autocomplete="off">
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 20</span>
+      <p class="question-text">Что было в тайнике Слепого в подвальной кирпичной стене?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q12" value="а"><span class="option-marker"></span><span class="option-text">Нож и очки из прошлой жизни</span></label>
+        <label class="option-label"><input type="radio" name="p2q12" value="б"><span class="option-marker"></span><span class="option-text">Нож, которым убили Лося</span></label>
+        <label class="option-label"><input type="radio" name="p2q12" value="в"><span class="option-marker"></span><span class="option-text">Два ножа</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 21</span>
+      <p class="question-text">Сколько дней провёл Курильщик в Четвёртой до изолятора? (подарок Табаки)</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q13" value="а"><span class="option-marker"></span><span class="option-text">Шесть</span></label>
+        <label class="option-label"><input type="radio" name="p2q13" value="б"><span class="option-marker"></span><span class="option-text">Чуть больше двух месяцев</span></label>
+        <label class="option-label"><input type="radio" name="p2q13" value="в"><span class="option-marker"></span><span class="option-text">Не указано в книге</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 22</span>
+      <p class="question-text">На каком этаже был изолятор?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q14" value="а"><span class="option-marker"></span><span class="option-text">1</span></label>
+        <label class="option-label"><input type="radio" name="p2q14" value="б"><span class="option-marker"></span><span class="option-text">2</span></label>
+        <label class="option-label"><input type="radio" name="p2q14" value="в"><span class="option-marker"></span><span class="option-text">3</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 23</span>
+      <p class="question-text">Когда умер Волк?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q15" value="а"><span class="option-marker"></span><span class="option-text">В начале лета, на второй месяц жизни Курильщика в доме</span></label>
+        <label class="option-label"><input type="radio" name="p2q15" value="б"><span class="option-marker"></span><span class="option-text">Много лет назад, во время драки в Хламовнике</span></label>
+        <label class="option-label"><input type="radio" name="p2q15" value="в"><span class="option-marker"></span><span class="option-text">Его случайно «забрали» с собой Старшие</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 24</span>
+      <p class="question-text">Какой группы не было в доме?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q16" value="а"><span class="option-marker"></span><span class="option-text">1</span></label>
+        <label class="option-label"><input type="radio" name="p2q16" value="б"><span class="option-marker"></span><span class="option-text">5</span></label>
+        <label class="option-label"><input type="radio" name="p2q16" value="в"><span class="option-marker"></span><span class="option-text">6</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 25</span>
+      <p class="question-text">Как назывался журнал, выпускавшийся жителями Дома 2 раза в год?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q17" value="а"><span class="option-marker"></span><span class="option-text">Блюм</span></label>
+        <label class="option-label"><input type="radio" name="p2q17" value="б"><span class="option-marker"></span><span class="option-text">Могильник</span></label>
+        <label class="option-label"><input type="radio" name="p2q17" value="в"><span class="option-marker"></span><span class="option-text">Интермедия</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 26</span>
+      <p class="question-text">
+        <span class="intermedia">Интермедия.</span>
+        Кто стал Новичком после Кузнечика?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q18" value="а"><span class="option-marker"></span><span class="option-text">Плакса</span></label>
+        <label class="option-label"><input type="radio" name="p2q18" value="б"><span class="option-marker"></span><span class="option-text">Фокусник</span></label>
+        <label class="option-label"><input type="radio" name="p2q18" value="в"><span class="option-marker"></span><span class="option-text">Пышка</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 27</span>
+      <p class="question-text">Когда впервые в книге упоминается о Ральфе?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q19" value="а"><span class="option-marker"></span><span class="option-text">Курильщик видит букву Р на стенах</span></label>
+        <label class="option-label"><input type="radio" name="p2q19" value="б"><span class="option-marker"></span><span class="option-text">Воспитатели, в том числе и Ральф, спрашивают у Кузнечика о ходоках и прыгунах</span></label>
+        <label class="option-label"><input type="radio" name="p2q19" value="в"><span class="option-marker"></span><span class="option-text">«Склеенные» возвращаются после лета в Дом, и Новичок-Кузнечик видит среди них Ральфа</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 28</span>
+      <p class="question-text">
+        <span class="intermedia">Интермедия.</span>
+        Как звали щенка, которого Лось, Слепой, Волк и Кузнечик принесли в Дом?
+      </p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q20" value="а"><span class="option-marker"></span><span class="option-text">Находка</span></label>
+        <label class="option-label"><input type="radio" name="p2q20" value="б"><span class="option-marker"></span><span class="option-text">Подсказка</span></label>
+        <label class="option-label"><input type="radio" name="p2q20" value="в"><span class="option-marker"></span><span class="option-text">Леточка</span></label>
+      </div>
+    </div>
+
+    <div class="question-block part2">
+      <span class="question-number">Вопрос 29</span>
+      <p class="question-text">Почему Помпей медлил бросить вызов Слепому?</p>
+      <div class="options">
+        <label class="option-label"><input type="radio" name="p2q21" value="а"><span class="option-marker"></span><span class="option-text">Собирал силы</span></label>
+        <label class="option-label"><input type="radio" name="p2q21" value="б"><span class="option-marker"></span><span class="option-text">Ждал Самую Длинную Ночь</span></label>
+        <label class="option-label"><input type="radio" name="p2q21" value="в"><span class="option-marker"></span><span class="option-text">Из-за «Закона выбора»</span></label>
+      </div>
+    </div>
+
+    <div class="submit-wrap">
+      <button class="btn-submit" id="btn-submit">Закончить тест</button>
+    </div>
+  </div>
+
+  <!-- RESULTS -->
+  <div id="results">
+    <div class="results-deco">Дом</div>
+    <h2 class="results-title">Тест пройден</h2>
+    <p class="results-name" id="res-name"></p>
+    <p class="results-sub">ну и как тебе?</p>
+
+    <div class="score-grid">
+      <div class="score-card correct">
+        <div class="score-num" id="res-correct">0</div>
+        <div class="score-label">Верно</div>
+      </div>
+      <div class="score-card wrong">
+        <div class="score-num" id="res-wrong">0</div>
+        <div class="score-label">Неверно</div>
+      </div>
+      <div class="score-card total">
+        <div class="score-num" id="res-total">0</div>
+        <div class="score-label">Всего</div>
+      </div>
+    </div>
+
+    <div class="percent-bar"><div class="percent-fill" id="res-bar" style="width:0%"></div></div>
+    <p class="result-score-phrase" id="res-phrase"></p>
+
+    <!-- WRONG QUESTIONS SUMMARY -->
+    <div class="wrong-summary">
+      <p class="wrong-summary-title">Вопросы, на которые ответили неверно</p>
+      <div class="wrong-list" id="wrong-list"></div>
+    </div>
+
+    <p class="results-thanks">Если вы нашли ошибку или хотите обсудить тест — напишите автору.</p>
+    <p class="results-tg">Автор: <a href="https://t.me/Hikavisaf" target="_blank">@Hikavisaf</a></p>
+  </div>
+
+</div>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  document.getElementById('btn-submit').addEventListener('click', submitQuiz);
+});
+
+function norm(s) {
+  return s.trim().toLowerCase().replace(/ё/g, 'е');
+}
+
+function checkText(val, accepted) {
+  const v = norm(val);
+  return accepted.some(a => norm(a) === v);
+}
+
+// All question metadata for the summary
+const QUESTIONS = [
+  { id: 'q1',    num: 1,  text: 'Первое предложение книги',                         type: 'text',  correct: 'Дом стоит на окраине города' },
+  { id: 'q2',    num: 2,  text: 'Детская кличка Чёрного',                           type: 'radio', name: 'q2',    ans: '1',  correctText: 'Спортсмен' },
+  { id: 'q3',    num: 3,  text: 'Что больше всего ненавидит Табаки?',                type: 'radio', name: 'q3',    ans: '3',  correctText: 'Часы' },
+  { id: 'q4',    num: 4,  text: 'Через что на мир смотрит Крыса?',                   type: 'text',  correct: 'Зеркала / осколки зеркал' },
+  { id: 'q5',    num: 5,  text: 'Сопоставление стай (А=3,Б=1,В=2,Г=5,Д=4)',         type: 'match', correctText: 'А→3, Б→1, В→2, Г→5, Д→4' },
+  { id: 'q6',    num: 6,  text: 'Что привлекло Курильщика в кабинете Акулы?',        type: 'radio', name: 'q6',    ans: '2',  correctText: 'Большой красный огнетушитель' },
+  { id: 'q7',    num: 7,  text: 'Кто разрисовал стены Дома?',                        type: 'text',  correct: 'Леопард' },
+  { id: 'q8',    num: 8,  text: 'Сколько этажей в Доме?',                            type: 'text',  correct: '3 (три)' },
+  { id: 'p2q1',  num: 9,  text: 'Как часто курил Курильщик у Фазанов?',              type: 'radio', name: 'p2q1',  ans: 'в',  correctText: 'Одна сигарета в три дня' },
+  { id: 'p2q2',  num: 10, text: 'Численность Фазанов в начале первой части?',        type: 'radio', name: 'p2q2',  ans: 'в',  correctText: '15 + Курильщик' },
+  { id: 'p2q3',  num: 11, text: 'С какого времени года начинается рассказ?',          type: 'radio', name: 'p2q3',  ans: 'б',  correctText: 'Осень' },
+  { id: 'p2q4',  num: 12, text: 'Чьё описание «почти фиолетовый, распухший…»?',     type: 'radio', name: 'p2q4',  ans: 'а',  correctText: 'Мавр' },
+  { id: 'p2q5',  num: 13, text: 'Бандерлоги — это?',                                 type: 'radio', name: 'p2q5',  ans: 'а',  correctText: 'Сборная солянка из разных групп' },
+  { id: 'p2q6',  num: 14, text: 'Как ушла половина ребят из прошлого выпуска?',      type: 'radio', name: 'p2q6',  ans: 'б',  correctText: 'Через воздушного змея' },
+  { id: 'p2q7',  num: 15, text: 'Куда врезал Лэри Курильщику?',                      type: 'radio', name: 'p2q7',  ans: 'б',  correctText: 'Нос, челюсть' },
+  { id: 'p2q8',  num: 16, text: 'Чьё описание «любая рань выглядит прилично…»?',    type: 'radio', name: 'p2q8',  ans: 'в',  correctText: 'Сфинкс' },
+  { id: 'p2q9',  num: 17, text: 'Как звали Сиамцев?',                                type: 'radio', name: 'p2q9',  ans: 'б',  correctText: 'Рекс и Макс' },
+  { id: 'p2q10', num: 18, text: 'Что было в амулете Кузнечика?',                     type: 'radio', name: 'p2q10', ans: 'в',  correctText: 'Фигурка из пористого камня, корешок, бирюза, пепел' },
+  { id: 'p2q11', num: 19, text: 'Все особые ночи в Доме',                             type: 'nights' },
+  { id: 'p2q12', num: 20, text: 'Что было в тайнике Слепого?',                       type: 'radio', name: 'p2q12', ans: 'в',  correctText: 'Два ножа' },
+  { id: 'p2q13', num: 21, text: 'Сколько дней Курильщик провёл в Четвёртой?',        type: 'radio', name: 'p2q13', ans: 'а',  correctText: 'Шесть' },
+  { id: 'p2q14', num: 22, text: 'На каком этаже был изолятор?',                      type: 'radio', name: 'p2q14', ans: 'в',  correctText: '3' },
+  { id: 'p2q15', num: 23, text: 'Когда умер Волк?',                                  type: 'radio', name: 'p2q15', ans: 'а',  correctText: 'В начале лета, на второй месяц жизни Курильщика в доме' },
+  { id: 'p2q16', num: 24, text: 'Какой группы не было в доме?',                      type: 'radio', name: 'p2q16', ans: 'б',  correctText: '5' },
+  { id: 'p2q17', num: 25, text: 'Как назывался журнал жителей Дома?',                type: 'radio', name: 'p2q17', ans: 'а',  correctText: 'Блюм' },
+  { id: 'p2q18', num: 26, text: 'Кто стал Новичком после Кузнечика?',                type: 'radio', name: 'p2q18', ans: 'б',  correctText: 'Фокусник' },
+  { id: 'p2q19', num: 27, text: 'Когда впервые упоминается Ральф?',                  type: 'radio', name: 'p2q19', ans: 'в',  correctText: '«Склеенные» возвращаются, Кузнечик видит Ральфа среди них' },
+  { id: 'p2q20', num: 28, text: 'Как звали щенка из Интермедии?',                    type: 'radio', name: 'p2q20', ans: 'а',  correctText: 'Находка' },
+  { id: 'p2q21', num: 29, text: 'Почему Помпей медлил бросить вызов Слепому?',       type: 'radio', name: 'p2q21', ans: 'в',  correctText: 'Из-за «Закона выбора»' },
+];
+
+function submitQuiz() {
+  const total = 29;
+  let correct = 0;
+  const wrongItems = [];
+
+  // Q1
+  const q1val = document.getElementById('q1').value;
+  if (checkText(q1val, ['дом стоит на окраине города'])) {
+    correct++;
+  } else {
+    wrongItems.push({ num: 1, text: 'Первое предложение книги', answer: 'Дом стоит на окраине города' });
+  }
+
+  // Q2
+  const q2 = document.querySelector('input[name="q2"]:checked');
+  if (q2 && q2.value === '1') { correct++; }
+  else wrongItems.push({ num: 2, text: 'Детская кличка Чёрного', answer: 'Спортсмен' });
+
+  // Q3
+  const q3 = document.querySelector('input[name="q3"]:checked');
+  if (q3 && q3.value === '3') { correct++; }
+  else wrongItems.push({ num: 3, text: 'Что больше всего ненавидит Табаки?', answer: 'Часы' });
+
+  // Q4
+  const q4val = document.getElementById('q4').value;
+  if (checkText(q4val, ['зеркала','кусочки зеркал','осколки стекол','осколки стекла','осколки зеркал','кусочки зеркала'])) {
+    correct++;
+  } else {
+    wrongItems.push({ num: 4, text: 'Через что на мир смотрит Крыса?', answer: 'Зеркала / осколки зеркал' });
+  }
+
+  // Q5
+  const q5a = document.getElementById('q5a').value.trim();
+  const q5b = document.getElementById('q5b').value.trim();
+  const q5c = document.getElementById('q5c').value.trim();
+  const q5d = document.getElementById('q5d').value.trim();
+  const q5e = document.getElementById('q5e').value.trim();
+  if (q5a==='3' && q5b==='1' && q5c==='2' && q5d==='5' && q5e==='4') {
+    correct++;
+  } else {
+    wrongItems.push({ num: 5, text: 'Сопоставление стай', answer: 'А→3 (Фазаны), Б→1 (Крысы), В→2 (Птицы), Г→5 (Без названия), Д→4 (Псы)' });
+  }
+
+  // Q6
+  const q6 = document.querySelector('input[name="q6"]:checked');
+  if (q6 && q6.value === '2') { correct++; }
+  else wrongItems.push({ num: 6, text: 'Что привлекло Курильщика в кабинете Акулы?', answer: 'Большой красный огнетушитель' });
+
+  // Q7
+  const q7val = document.getElementById('q7').value;
+  if (checkText(q7val, ['леопард'])) { correct++; }
+  else wrongItems.push({ num: 7, text: 'Кто разрисовал стены Дома?', answer: 'Леопард' });
+
+  // Q8
+  const q8val = document.getElementById('q8').value;
+  if (checkText(q8val, ['3','три'])) { correct++; }
+  else wrongItems.push({ num: 8, text: 'Сколько этажей в Доме?', answer: '3 (три)' });
+
+  // Part 2 radio answers
+  const radioAnswers = {
+    p2q1:  { ans: 'в',  num: 9,  text: 'Как часто курил Курильщик у Фазанов?',       answer: 'Одна сигарета в три дня' },
+    p2q2:  { ans: 'в',  num: 10, text: 'Численность Фазанов в начале первой части?', answer: '15 + Курильщик' },
+    p2q3:  { ans: 'б',  num: 11, text: 'С какого времени года начинается рассказ?',  answer: 'Осень' },
+    p2q4:  { ans: 'а',  num: 12, text: 'Чьё описание «почти фиолетовый, распухший»?', answer: 'Мавр' },
+    p2q5:  { ans: 'а',  num: 13, text: 'Бандерлоги — это?',                          answer: 'Сборная солянка из разных групп' },
+    p2q6:  { ans: 'б',  num: 14, text: 'Как ушла половина ребят прошлого выпуска?',  answer: 'Через воздушного змея' },
+    p2q7:  { ans: 'б',  num: 15, text: 'Куда врезал Лэри Курильщику?',               answer: 'Нос, челюсть' },
+    p2q8:  { ans: 'в',  num: 16, text: 'Чьё описание «любая рань выглядит прилично»?', answer: 'Сфинкс' },
+    p2q9:  { ans: 'б',  num: 17, text: 'Как звали Сиамцев?',                         answer: 'Рекс и Макс' },
+    p2q10: { ans: 'в',  num: 18, text: 'Что было в амулете Кузнечика?',              answer: 'Фигурка из пористого камня, корешок, бирюза, пепел' },
+    p2q12: { ans: 'в',  num: 20, text: 'Что было в тайнике Слепого?',                answer: 'Два ножа' },
+    p2q13: { ans: 'а',  num: 21, text: 'Сколько дней Курильщик провёл в Четвёртой?', answer: 'Шесть' },
+    p2q14: { ans: 'в',  num: 22, text: 'На каком этаже был изолятор?',               answer: '3' },
+    p2q15: { ans: 'а',  num: 23, text: 'Когда умер Волк?',                           answer: 'В начале лета, на второй месяц жизни Курильщика в доме' },
+    p2q16: { ans: 'б',  num: 24, text: 'Какой группы не было в доме?',               answer: '5' },
+    p2q17: { ans: 'а',  num: 25, text: 'Как назывался журнал жителей Дома?',         answer: 'Блюм' },
+    p2q18: { ans: 'б',  num: 26, text: 'Кто стал Новичком после Кузнечика?',         answer: 'Фокусник' },
+    p2q19: { ans: 'в',  num: 27, text: 'Когда впервые упоминается Ральф?',           answer: '«Склеенные» возвращаются, Кузнечик видит Ральфа среди них' },
+    p2q20: { ans: 'а',  num: 28, text: 'Как звали щенка из Интермедии?',             answer: 'Находка' },
+    p2q21: { ans: 'в',  num: 29, text: 'Почему Помпей медлил бросить вызов Слепому?', answer: 'Из-за «Закона выбора»' },
+  };
+
+  for (const [name, meta] of Object.entries(radioAnswers)) {
+    const el = document.querySelector(`input[name="${name}"]:checked`);
+    if (el && el.value.toLowerCase() === meta.ans) {
+      correct++;
+    } else {
+      wrongItems.push({ num: meta.num, text: meta.text, answer: meta.answer });
+    }
+  }
+
+  // Q19 — special nights
+  const q11 = norm(document.getElementById('p2q11').value);
+  const nights = ['ночь сказок','ночь монологов','ночь снов','самая длинная ночь'];
+  const allFound = nights.every(n => q11.includes(n));
+  if (allFound) {
+    correct++;
+  } else {
+    wrongItems.push({ num: 19, text: 'Все особые ночи в Доме', answer: 'Ночь сказок, Ночь монологов, Ночь снов, Самая длинная ночь' });
+  }
+
+  // Sort by question number
+  wrongItems.sort((a, b) => a.num - b.num);
+
+  // Fill results
+  const name = document.getElementById('tester-name').value.trim();
+  const wrong = total - correct;
+  document.getElementById('res-correct').textContent = correct;
+  document.getElementById('res-wrong').textContent = wrong;
+  document.getElementById('res-total').textContent = total;
+  document.getElementById('res-name').textContent = name ? name : '';
+
+  const pct = Math.round((correct / total) * 100);
+  setTimeout(() => {
+    document.getElementById('res-bar').style.width = pct + '%';
+  }, 200);
+
+  const phrases = [
+    [0,  10, 'Дом смотрит на тебя с любопытством…'],
+    [11, 19, 'Ты слышал Дом, но не до конца.'],
+    [20, 25, 'Ты из тех, кто чувствует Дом.'],
+    [26, 28, 'Дом тебя помнит.'],
+    [29, 29, 'Ты живёшь в Доме.']
+  ];
+  for (const [lo, hi, text] of phrases) {
+    if (correct >= lo && correct <= hi) {
+      document.getElementById('res-phrase').textContent = text;
+      break;
+    }
+  }
+
+  // Render wrong questions list
+  const container = document.getElementById('wrong-list');
+  if (wrongItems.length === 0) {
+    container.innerHTML = '<p class="all-correct-msg">Все ответы верны. Дом тебя знает наизусть.</p>';
+  } else {
+    container.innerHTML = wrongItems.map(item => `
+      <div class="wrong-item">
+        <div class="wrong-item-q">Вопрос ${item.num}</div>
+        <div class="wrong-item-text">${item.text}</div>
+        <div class="wrong-item-answer">Верный ответ: <strong>${item.answer}</strong></div>
+      </div>
+    `).join('');
+  }
+
+  document.getElementById('quiz').style.display = 'none';
+  document.getElementById('results').style.display = 'block';
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+</script>
+</body>
+</html>
